@@ -18,6 +18,14 @@ permissions:
 
 jobs:
   archive-record:
+    # 只寫入倉庫擁有者帳號開的 Issue（網站的存入服務與遷移工具都以擁有者的 token 建立 Issue）。
+    # 倉庫公開時任何人都能開 Issue，少了這道檢查，陌生人就能繞過存入服務的連結暫緩與人工確認，直接寫進帳本。
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.issue.user.login == github.repository_owner &&
+        github.event.sender.login == github.repository_owner
+      )
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
